@@ -1,0 +1,693 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SENTINELA — Boletim de Vigilância de PMA · RBrands</title>
+<meta name="description" content="MVP de monitoramento de Preço Mínimo Anunciado para as marcas INVICTUS, BR FORCE e GALÁPAGOS.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,900;1,9..144,400;1,9..144,600&family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#131210; --surface:#1B1A15; --surface2:#24221A; --surface3:#2C2A20;
+  --ink:#ECE6D8; --ink-muted:#A79E8B; --ink-faint:#77705F;
+  --hairline:#35332B; --hairline-strong:#4A473B;
+  --accent:#6E88F5; --accent2:#9DB0FF; --accent-press:#5570E8; --on-accent:#101018;
+  --pma:#B98A4B; --ok:#6DAF80; --warn:#E4A73B; --bad:#E45A50;
+  --ok-dim:#2E4636; --warn-dim:#4A3C22; --bad-dim:#4A2825; --focus:#9DB0FF;
+  --disp:"Fraunces", Georgia, "Times New Roman", serif;
+  --sans:"Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono:"IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: light){
+  :root{
+    --bg:#E9E3D4; --surface:#F1ECDF; --surface2:#F6F2E8; --surface3:#FBF8F0;
+    --ink:#22201A; --ink-muted:#6C6656; --ink-faint:#938C79;
+    --hairline:#D3CCB9; --hairline-strong:#B9B19B;
+    --accent:#3A55D9; --accent2:#2A3EB0; --accent-press:#293FB5; --on-accent:#FFFFFF;
+    --pma:#8A6427; --ok:#2E7D4F; --warn:#8A5E11; --bad:#B23A31;
+    --ok-dim:#D7E6DA; --warn-dim:#EEE2C4; --bad-dim:#F1D9D4; --focus:#3A55D9;
+  }
+}
+:root[data-theme="light"]{
+  --bg:#E9E3D4; --surface:#F1ECDF; --surface2:#F6F2E8; --surface3:#FBF8F0;
+  --ink:#22201A; --ink-muted:#6C6656; --ink-faint:#938C79;
+  --hairline:#D3CCB9; --hairline-strong:#B9B19B;
+  --accent:#3A55D9; --accent2:#2A3EB0; --accent-press:#293FB5; --on-accent:#FFFFFF;
+  --pma:#8A6427; --ok:#2E7D4F; --warn:#8A5E11; --bad:#B23A31;
+  --ok-dim:#D7E6DA; --warn-dim:#EEE2C4; --bad-dim:#F1D9D4; --focus:#3A55D9;
+}
+:root[data-theme="dark"]{
+  --bg:#131210; --surface:#1B1A15; --surface2:#24221A; --surface3:#2C2A20;
+  --ink:#ECE6D8; --ink-muted:#A79E8B; --ink-faint:#77705F;
+  --hairline:#35332B; --hairline-strong:#4A473B;
+  --accent:#6E88F5; --accent2:#9DB0FF; --accent-press:#5570E8; --on-accent:#101018;
+  --pma:#B98A4B; --ok:#6DAF80; --warn:#E4A73B; --bad:#E45A50;
+  --ok-dim:#2E4636; --warn-dim:#4A3C22; --bad-dim:#4A2825; --focus:#9DB0FF;
+}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:var(--sans); font-size:15px; line-height:1.55;
+  font-optical-sizing:auto; -webkit-font-smoothing:antialiased;
+}
+.tnum{font-variant-numeric:tabular-nums; font-feature-settings:"tnum" 1}
+.mono{font-family:var(--mono); font-variant-numeric:tabular-nums}
+.wrap{max-width:1220px; margin:0 auto; padding:0 22px}
+a{color:var(--accent); text-underline-offset:2px}
+svg{display:block}
+button{font-family:inherit}
+
+/* ---------- Masthead ---------- */
+.masthead{position:sticky; top:0; z-index:40; background:var(--bg);
+  border-bottom:1px solid var(--hairline);
+  box-shadow:0 3px 0 -1px var(--bg), 0 4px 0 -1px var(--hairline);}
+.mast-top{display:flex; align-items:baseline; justify-content:space-between; gap:16px;
+  padding:12px 0 10px; border-bottom:1px solid var(--hairline);}
+.wordmark{display:flex; align-items:center; gap:11px; text-decoration:none; color:var(--ink)}
+.wordmark .glyph{color:var(--accent)}
+.wordmark b{font-family:var(--disp); font-weight:900; font-size:23px; letter-spacing:.01em; line-height:1}
+.wordmark .sub{font-family:var(--mono); font-size:10px; color:var(--ink-faint); text-transform:uppercase; letter-spacing:.14em; padding-top:3px}
+.mast-meta{display:flex; align-items:center; gap:14px; font-family:var(--mono); font-size:11px; color:var(--ink-muted); flex-wrap:wrap; justify-content:flex-end}
+.mast-meta .live{display:inline-flex; align-items:center; gap:6px}
+.mast-meta .live .d{width:6px; height:6px; border-radius:50%; background:var(--ok)}
+.themebtn{background:transparent; border:1px solid var(--hairline-strong); color:var(--ink-muted);
+  border-radius:3px; padding:5px 8px; cursor:pointer; display:inline-flex; align-items:center; gap:6px;
+  font-family:var(--mono); font-size:10.5px; letter-spacing:.08em; text-transform:uppercase}
+.themebtn:hover{color:var(--ink); border-color:var(--ink-faint)}
+
+nav.tabs{display:flex; gap:2px; overflow-x:auto; scrollbar-width:none}
+nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs button{background:transparent; border:none; border-bottom:2px solid transparent;
+  color:var(--ink-muted); padding:11px 15px 10px; cursor:pointer; white-space:nowrap;
+  font-family:var(--sans); font-weight:600; font-size:12.5px; letter-spacing:.02em;
+  display:inline-flex; align-items:center; gap:8px}
+nav.tabs button .ic{color:var(--ink-faint)}
+nav.tabs button:hover{color:var(--ink)}
+nav.tabs button[aria-current="page"]{color:var(--ink); border-bottom-color:var(--accent)}
+nav.tabs button[aria-current="page"] .ic{color:var(--accent)}
+nav.tabs button .cnt{font-family:var(--mono); font-size:10px; color:var(--ink-faint)}
+
+/* ---------- Kicker / eyebrow ---------- */
+.kicker{font-family:var(--sans); font-weight:700; font-size:11px; text-transform:uppercase;
+  letter-spacing:.18em; color:var(--ink-muted); display:flex; align-items:center; gap:9px}
+.kicker .rule{height:1px; background:var(--hairline); flex:1}
+.kicker .sq{width:6px; height:6px; background:var(--accent); transform:rotate(45deg)}
+
+/* ---------- Sections ---------- */
+main{padding:26px 0 70px}
+.view{display:none}
+.view.active{display:block; animation:fade .25s ease}
+@keyframes fade{from{opacity:0; transform:translateY(4px)}to{opacity:1; transform:none}}
+h2.sec{font-family:var(--disp); font-weight:600; font-size:clamp(22px,3.2vw,30px); letter-spacing:-.01em; margin:6px 0 4px}
+.sec-lead{color:var(--ink-muted); max-width:66ch; margin:0 0 20px; font-size:14.5px}
+
+/* ---------- Hero data-headline ---------- */
+.hero{border-top:2px solid var(--hairline-strong); padding-top:18px; margin-bottom:26px}
+.hero .dateline{display:flex; align-items:baseline; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-bottom:14px}
+.hero-grid{display:grid; grid-template-columns:1.35fr 1fr; gap:34px; align-items:start}
+@media(max-width:820px){.hero-grid{grid-template-columns:1fr; gap:22px}}
+.headline .lead-num{font-family:var(--disp); font-weight:900; font-size:clamp(66px,11vw,104px);
+  line-height:.9; letter-spacing:-.02em; color:var(--ink); font-variant-numeric:tabular-nums; margin:0}
+.headline .lead-num .unit{font-family:var(--mono); font-weight:500; font-size:.2em; color:var(--bad); letter-spacing:.02em; vertical-align:baseline; margin-left:.12em}
+.headline h1{font-family:var(--disp); font-weight:600; font-size:clamp(21px,3vw,27px); line-height:1.12; margin:12px 0 8px; letter-spacing:-.01em; text-wrap:balance; max-width:20ch}
+.standfirst{font-family:var(--disp); font-style:italic; font-weight:400; font-size:17px; color:var(--ink-muted); max-width:44ch; margin:0}
+.risk-tag{display:inline-flex; align-items:baseline; gap:8px; margin-top:16px; font-family:var(--mono); font-size:12px; color:var(--ink-muted)}
+.risk-tag b{font-family:var(--disp); font-weight:900; font-size:22px; color:var(--pma); font-variant-numeric:tabular-nums}
+
+.spark-wide{margin-top:6px}
+
+/* ---------- Odometer KPIs ---------- */
+.odo-row{display:grid; grid-template-columns:repeat(auto-fit,minmax(112px,1fr)); gap:1px; background:var(--hairline);
+  border:1px solid var(--hairline); border-radius:4px; overflow:hidden}
+.odo{background:var(--surface); padding:13px 14px}
+.odo .n{font-family:var(--mono); font-weight:600; font-size:23px; color:var(--ink); font-variant-numeric:tabular-nums; line-height:1;
+  text-shadow:0 1px 0 rgba(0,0,0,.15)}
+.odo .n.viol{color:var(--bad)} .odo .n.conf{color:var(--ok)} .odo .n.alerta{color:var(--warn)}
+.odo .l{font-family:var(--sans); font-weight:600; font-size:10px; text-transform:uppercase; letter-spacing:.07em; color:var(--ink-muted); margin-top:8px; display:flex; align-items:center; gap:5px}
+
+/* ---------- AI insight column (revisor ink) ---------- */
+.briefing .kicker{margin-bottom:14px}
+.insight{position:relative; padding:0 0 18px 20px; margin-bottom:18px; border-left:2px solid var(--accent); border-bottom:1px solid var(--hairline)}
+.insight:last-child{border-bottom:none; margin-bottom:0}
+.insight .tag{display:flex; align-items:center; gap:9px; margin-bottom:6px}
+.insight .cat{font-family:var(--mono); font-size:10px; text-transform:uppercase; letter-spacing:.09em; color:var(--ink-muted)}
+.insight h4{font-family:var(--disp); font-weight:600; font-size:16.5px; line-height:1.2; margin:0 0 5px; color:var(--ink); text-wrap:balance}
+.insight p{margin:0; font-size:13.5px; color:var(--ink-muted); line-height:1.5}
+.insight .drop{font-family:var(--disp); font-weight:900; font-size:2.6em; float:left; line-height:.72; padding:6px 8px 0 0; color:var(--ink)}
+.insight .fb{margin-top:9px; display:flex; gap:6px; align-items:center; font-family:var(--mono); font-size:10.5px; color:var(--ink-faint)}
+.insight .fb button{background:transparent; border:1px solid var(--hairline); color:var(--ink-faint); border-radius:3px; width:26px; height:22px; cursor:pointer; display:inline-grid; place-items:center}
+.insight .fb button:hover{color:var(--ink); border-color:var(--ink-faint)}
+.byline{font-family:var(--mono); font-size:11px; color:var(--ink-faint); margin-top:2px; display:flex; align-items:center; gap:7px}
+
+/* ---------- Status label (shape + color + label) ---------- */
+.st{display:inline-flex; align-items:center; gap:6px; font-family:var(--mono); font-size:10.5px; font-weight:500;
+  text-transform:uppercase; letter-spacing:.04em; padding:2px 8px 2px 6px; border-radius:2px; white-space:nowrap;
+  border:1px solid transparent}
+.st svg{width:11px; height:11px; flex:none}
+.st.viol{color:var(--bad); background:var(--bad-dim); border-color:color-mix(in srgb,var(--bad) 40%,transparent)}
+.st.conf{color:var(--ok); background:var(--ok-dim); border-color:color-mix(in srgb,var(--ok) 35%,transparent)}
+.st.alerta{color:var(--warn); background:var(--warn-dim); border-color:color-mix(in srgb,var(--warn) 38%,transparent)}
+.st.info{color:var(--accent); background:color-mix(in srgb,var(--accent) 14%,transparent); border-color:color-mix(in srgb,var(--accent) 40%,transparent)}
+
+/* ---------- Panels / cards ---------- */
+.panel{position:relative; background:var(--surface); border:1px solid var(--hairline); border-radius:3px; padding:18px}
+.panel.crop::before,.panel.crop::after{content:""; position:absolute; width:9px; height:9px; pointer-events:none}
+.panel.crop::before{top:-1px; left:-1px; border-top:1px solid var(--hairline-strong); border-left:1px solid var(--hairline-strong)}
+.panel.crop::after{bottom:-1px; right:-1px; border-bottom:1px solid var(--hairline-strong); border-right:1px solid var(--hairline-strong)}
+.panel-h{display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin-bottom:12px}
+.panel-h h3{font-family:var(--disp); font-weight:600; font-size:16px; margin:0}
+.panel-h .meta{font-family:var(--mono); font-size:10.5px; color:var(--ink-faint)}
+
+/* ---------- Toolbar / filters ---------- */
+.toolbar{display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin:0 0 16px}
+.seg{display:inline-flex; border:1px solid var(--hairline-strong); border-radius:3px; overflow:hidden}
+.seg button{background:transparent; border:none; color:var(--ink-muted); padding:7px 12px; cursor:pointer;
+  font-family:var(--mono); font-size:11px; letter-spacing:.04em; border-right:1px solid var(--hairline)}
+.seg button:last-child{border-right:none}
+.seg button[aria-pressed="true"]{background:var(--surface3); color:var(--ink)}
+.seg button:hover{color:var(--ink)}
+.search{position:relative; flex:1; min-width:180px; max-width:340px}
+.search input{width:100%; background:var(--surface); border:1px solid var(--hairline-strong); color:var(--ink);
+  border-radius:3px; padding:8px 10px 8px 32px; font-family:var(--mono); font-size:12.5px}
+.search input::placeholder{color:var(--ink-faint)}
+.search .ic{position:absolute; left:9px; top:50%; transform:translateY(-50%); color:var(--ink-faint)}
+.search input:focus, .seg button:focus-visible, nav.tabs button:focus-visible, .themebtn:focus-visible{outline:2px solid var(--focus); outline-offset:1px}
+
+/* ---------- Tables ---------- */
+.tablewrap{overflow-x:auto; border:1px solid var(--hairline); border-radius:3px; background:var(--surface)}
+table{border-collapse:collapse; width:100%; font-size:13px}
+thead th{font-family:var(--sans); font-weight:600; font-size:10px; text-transform:uppercase; letter-spacing:.06em;
+  color:var(--ink-muted); text-align:left; padding:9px 12px; border-bottom:1px solid var(--hairline-strong); white-space:nowrap; background:var(--surface2); position:sticky; top:0}
+tbody td{padding:9px 12px; border-bottom:1px solid var(--hairline); vertical-align:middle}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover{background:var(--surface2)}
+td.num{font-family:var(--mono); font-variant-numeric:tabular-nums; white-space:nowrap; text-align:right}
+td.code{font-family:var(--mono); color:var(--ink-muted); font-size:12px; white-space:nowrap}
+.idx{font-family:var(--mono); color:var(--ink-faint); font-size:11px; padding-right:2px}
+.ttl{font-weight:500}
+.ttl .cap{display:block; font-family:var(--mono); font-size:11px; color:var(--ink-faint); margin-top:1px}
+.chan{font-family:var(--mono); font-size:10px; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-muted); border:1px solid var(--hairline); border-radius:2px; padding:1px 5px}
+.seller{display:inline-flex; align-items:center; gap:7px}
+.seller .av{width:20px; height:20px; border-radius:2px; background:var(--surface3); border:1px solid var(--hairline-strong);
+  display:grid; place-items:center; font-family:var(--mono); font-size:9px; color:var(--ink-muted); flex:none}
+.delta{font-family:var(--mono); font-variant-numeric:tabular-nums}
+.delta.dn{color:var(--bad)} .delta.up{color:var(--ok)} .delta.zero{color:var(--warn)}
+.pma-ref{color:var(--pma)}
+.pill-brand{font-family:var(--mono); font-size:10px; color:var(--ink-muted)}
+
+/* dot-leader ledger rows (reports/contracts) */
+.leader{display:flex; align-items:baseline; gap:6px; font-family:var(--mono); font-variant-numeric:tabular-nums}
+.leader .dots{flex:1; border-bottom:1px dotted var(--hairline-strong); transform:translateY(-3px); min-width:14px}
+
+/* status count badges */
+.cnt-badge{display:inline-flex; align-items:center; gap:5px; font-family:var(--mono); font-size:11px; padding:2px 7px; border-radius:2px}
+.cnt-badge.ok{color:var(--ok); background:var(--ok-dim)}
+.cnt-badge.bad{color:var(--bad); background:var(--bad-dim)}
+.cnt-badge.zero{color:var(--ink-faint); border:1px solid var(--hairline)}
+
+/* ---------- Seller graph + dossier ---------- */
+.two-col{display:grid; grid-template-columns:1.15fr .85fr; gap:20px; align-items:start}
+@media(max-width:900px){.two-col{grid-template-columns:1fr}}
+.graphbox{overflow-x:auto}
+.dossier{display:grid; gap:12px}
+.dcard{position:relative; background:var(--surface); border:1px solid var(--hairline); border-radius:3px; padding:14px 15px}
+.dcard .caseid{position:absolute; top:10px; right:12px; font-family:var(--mono); font-size:9.5px; color:var(--ink-faint); letter-spacing:.06em}
+.dcard h4{margin:0 3px 3px 0; font-family:var(--sans); font-weight:600; font-size:13.5px; max-width:80%}
+.dcard .meta{font-family:var(--mono); font-size:11px; color:var(--ink-muted); display:flex; gap:10px; flex-wrap:wrap; margin-top:4px}
+.tally{display:inline-flex; gap:3px; margin-top:8px; align-items:center}
+.tally .tk{width:7px; height:13px; background:var(--bad); opacity:.85}
+.tally .tk.o{background:transparent; border:1px solid var(--hairline-strong)}
+.tally .lab{font-family:var(--mono); font-size:10px; color:var(--ink-faint); margin-left:6px}
+
+/* ---------- Report grid ---------- */
+.report-grid{display:grid; grid-template-columns:1fr 1fr; gap:20px}
+@media(max-width:820px){.report-grid{grid-template-columns:1fr}}
+.legend{display:flex; gap:14px; flex-wrap:wrap; font-family:var(--mono); font-size:10.5px; color:var(--ink-muted); margin-top:10px}
+.legend span{display:inline-flex; align-items:center; gap:6px}
+.legend .sw{width:10px; height:10px; border-radius:1px}
+.legend .sw.dash{height:0; border-top:1px dashed var(--pma); width:14px}
+
+.rank li{display:grid; grid-template-columns:18px 1fr auto; gap:10px; align-items:center; padding:7px 0; border-bottom:1px solid var(--hairline); list-style:none}
+.rank{margin:0; padding:0}
+.rank li:last-child{border-bottom:none}
+.rank .rk{font-family:var(--mono); font-size:11px; color:var(--ink-faint)}
+.rank .nm{font-size:12.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.rank .bar{height:6px; background:var(--bad-dim); border-radius:1px; position:relative; margin-top:4px}
+.rank .bar i{position:absolute; inset:0 auto 0 0; background:var(--bad); border-radius:1px}
+.rank .v{font-family:var(--mono); font-size:12px; color:var(--bad)}
+
+footer{border-top:1px solid var(--hairline); margin-top:40px; padding:20px 0 50px;
+  font-family:var(--mono); font-size:11px; color:var(--ink-faint); display:flex; justify-content:space-between; gap:14px; flex-wrap:wrap}
+.disclaimer{max-width:70ch}
+
+.note{background:var(--surface2); border:1px solid var(--hairline); border-left:2px solid var(--pma); border-radius:3px; padding:12px 15px; font-size:13px; color:var(--ink-muted); margin:14px 0}
+.note b{color:var(--ink)}
+
+@media (prefers-reduced-motion: reduce){
+  *{animation:none !important; transition:none !important}
+}
+@media(max-width:560px){
+  .hero-grid{gap:18px}
+  .mast-meta .hide-sm{display:none}
+}
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="mast-top">
+      <a class="wordmark" href="#" onclick="go('overview');return false" aria-label="SENTINELA — início">
+        <span class="glyph" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2 20 6v6c0 4.5-3.2 7.7-8 10-4.8-2.3-8-5.5-8-10V6z"/><path d="M12 8v4"/><circle cx="12" cy="15" r="1" fill="currentColor" stroke="none"/></svg></span>
+        <span><b>SENTINELA</b> <span class="sub">Boletim de Vigilância</span></span>
+      </a>
+      <div class="mast-meta">
+        <span class="live"><span class="d"></span> COLETA ATIVA</span>
+        <span class="hide-sm">EDIÇÃO <span id="mDate">—</span></span>
+        <span class="hide-sm">INTERVALO <span id="mInt">4h</span></span>
+        <button class="themebtn" id="themeBtn" onclick="toggleTheme()" aria-label="Alternar tema">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="5"/><path d="M12 1v3M12 20v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M1 12h3M20 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>
+          <span id="themeLbl">TEMA</span>
+        </button>
+      </div>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="Seções">
+      <button role="tab" data-view="overview" aria-current="page" onclick="go('overview')"><span class="ic" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 5h16M4 5v14M4 12h10M4 19h16"/></svg></span> Boletim</button>
+      <button role="tab" data-view="anuncios" onclick="go('anuncios')"><span class="ic" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M3 9h18M8 13h9M8 16h6"/></svg></span> Anúncios <span class="cnt" id="cA"></span></button>
+      <button role="tab" data-view="contratos" onclick="go('contratos')"><span class="ic" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 2h9l5 5v15H6z"/><path d="M15 2v5h5M9 13h6M9 17h6"/></svg></span> Contratos <span class="cnt" id="cC"></span></button>
+      <button role="tab" data-view="empresas" onclick="go('empresas')"><span class="ic" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg></span> Empresas <span class="cnt" id="cE"></span></button>
+      <button role="tab" data-view="relatorio" onclick="go('relatorio')"><span class="ic" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 20V4M4 20h16M8 16l4-5 3 3 5-7"/></svg></span> Relatório</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- OVERVIEW -->
+  <section class="view active" id="v-overview" role="tabpanel" aria-label="Boletim">
+    <div class="hero">
+      <div class="dateline">
+        <div class="kicker"><span class="sq"></span> Boletim de vigilância · <span id="dl2">ML · Shopee · Amazon</span></div>
+      </div>
+      <div class="hero-grid">
+        <div class="headline">
+          <p class="lead-num tnum"><span id="hViol">0</span><span class="unit">anúncios violando o PMA</span></p>
+          <h1 id="hTitle">—</h1>
+          <p class="standfirst" id="hStand">—</p>
+          <div class="risk-tag">valor exposto no dia <b id="hRisk">R$ 0</b></div>
+          <div class="spark-wide" id="heroSpark"></div>
+        </div>
+        <div>
+          <div class="odo-row" id="odo"></div>
+          <div class="note" style="margin-top:16px">Demonstração com dados sintéticos das marcas <b>INVICTUS</b>, <b>BR FORCE</b> e <b>GALÁPAGOS</b>. Números espelham a estrutura real observada na plataforma monitorada (varredura a cada 4h em ML, Shopee e Amazon).</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="briefing">
+      <div class="kicker"><span class="sq"></span> Coluna da IA — o que mudou enquanto você esteve fora <span class="rule"></span></div>
+      <div class="byline">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="4" y="6" width="16" height="12" rx="2"/><path d="M9 3v3M15 3v3M9 12h.01M15 12h.01M9 15h6"/></svg>
+        Redigido por <b style="color:var(--ink)">MARK</b>, analista virtual · cada card aprende com o seu feedback
+      </div>
+      <div id="insights" style="margin-top:16px; columns:2; column-gap:34px"></div>
+    </div>
+  </section>
+
+  <!-- ANUNCIOS -->
+  <section class="view" id="v-anuncios" role="tabpanel" aria-label="Anúncios de revendedores">
+    <div class="kicker"><span class="sq"></span> Grade operacional <span class="rule"></span></div>
+    <h2 class="sec">Anúncios de revendedores</h2>
+    <p class="sec-lead">Cada linha é um anúncio monitorado, casado ao SKU e comparado ao preço mínimo do contrato. <span class="st viol" style="padding:1px 6px"><svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1"><path d="M12 3 21 12 12 21 3 12z"/></svg>Violado</span> = preço anunciado abaixo do piso.</p>
+    <div class="toolbar">
+      <div class="seg" id="segCanal" role="group" aria-label="Filtrar por canal">
+        <button aria-pressed="true" data-v="Todos" onclick="fCanal('Todos',this)">Todos</button>
+        <button aria-pressed="false" data-v="Mercado Livre" onclick="fCanal('Mercado Livre',this)">Mercado Livre</button>
+        <button aria-pressed="false" data-v="Shopee" onclick="fCanal('Shopee',this)">Shopee</button>
+        <button aria-pressed="false" data-v="Amazon" onclick="fCanal('Amazon',this)">Amazon</button>
+      </div>
+      <div class="seg" id="segStatus" role="group" aria-label="Filtrar por status">
+        <button aria-pressed="true" data-v="all" onclick="fStat('all',this)">Todos</button>
+        <button aria-pressed="false" data-v="viol" onclick="fStat('viol',this)">Violados</button>
+        <button aria-pressed="false" data-v="alerta" onclick="fStat('alerta',this)">Alerta</button>
+        <button aria-pressed="false" data-v="conf" onclick="fStat('conf',this)">Conforme</button>
+      </div>
+      <div class="search">
+        <span class="ic" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></span>
+        <input id="qA" type="search" placeholder="título, SKU ou vendedor…" oninput="renderAnuncios()" aria-label="Buscar anúncios">
+      </div>
+    </div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr>
+          <th style="width:34px">#</th><th>Título</th><th>Canal</th>
+          <th style="text-align:right">Preço</th><th style="text-align:right">Piso (PMA)</th><th style="text-align:right">Desvio</th>
+          <th>Vendedor</th><th>Status</th><th style="text-align:right">Leitura</th>
+        </tr></thead>
+        <tbody id="tbA"></tbody>
+      </table>
+    </div>
+    <p class="mono" style="color:var(--ink-faint); font-size:11px; margin-top:10px" id="aCount"></p>
+  </section>
+
+  <!-- CONTRATOS -->
+  <section class="view" id="v-contratos" role="tabpanel" aria-label="Contratos de PMA">
+    <div class="kicker"><span class="sq"></span> Política comercial <span class="rule"></span></div>
+    <h2 class="sec">Contratos de preço mínimo</h2>
+    <p class="sec-lead">A unidade de configuração: cada SKU tem um piso anunciado (PMA). O status resume quantos anúncios estão em conformidade e quantos violam.</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th style="width:34px">#</th><th>Produto</th><th>Marca</th><th style="text-align:right">Preço mínimo</th><th style="text-align:right">Anúncios</th><th>Conformidade</th></tr></thead>
+        <tbody id="tbC"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- EMPRESAS -->
+  <section class="view" id="v-empresas" role="tabpanel" aria-label="Empresas revendedoras">
+    <div class="kicker"><span class="sq"></span> Grafo de revendedores <span class="rule"></span></div>
+    <h2 class="sec">Empresas &amp; reincidência</h2>
+    <p class="sec-lead">Contas de marketplace agrupadas por razão social. No campo de coordenadas, o eixo X é a distância média ao piso e o eixo Y a exposição (nº de anúncios); o tamanho do marcador é a reincidência.</p>
+    <div class="two-col">
+      <div class="panel crop">
+        <div class="panel-h"><h3>Campo de vigilância</h3><span class="meta">x: distância ao PMA · y: exposição · ⬥ reincidência</span></div>
+        <div class="graphbox" id="sellerGraph"></div>
+        <div class="legend">
+          <span><span class="st conf" style="padding:1px 5px"><svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 21 12 12 21 3 12z"/></svg></span> conforme</span>
+          <span><span class="st alerta" style="padding:1px 5px"><svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 21 12 12 21 3 12z"/><path d="M12 3v18" stroke="currentColor"/></svg></span> alerta</span>
+          <span><span class="st viol" style="padding:1px 5px"><svg viewBox="0 0 24 24" width="10" height="10" fill="currentColor" stroke="currentColor" stroke-width="1"><path d="M12 3 21 12 12 21 3 12z"/></svg></span> violando</span>
+        </div>
+      </div>
+      <div>
+        <div class="kicker" style="margin-bottom:12px"><span class="sq"></span> Fichas de inteligência</div>
+        <div class="dossier" id="dossier"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RELATORIO -->
+  <section class="view" id="v-relatorio" role="tabpanel" aria-label="Relatório de política comercial">
+    <div class="kicker"><span class="sq"></span> Boletim analítico <span class="rule"></span></div>
+    <h2 class="sec">Relatório de política comercial</h2>
+    <p class="sec-lead">A evolução da conformidade, a distribuição de preços em relação ao piso e os revendedores que mais violam.</p>
+    <div class="report-grid">
+      <div class="panel crop">
+        <div class="panel-h"><h3>Evolução das violações</h3><span class="meta">últimos 30 dias · % de anúncios violando</span></div>
+        <div id="tsChart"></div>
+      </div>
+      <div class="panel crop">
+        <div class="panel-h"><h3>Distribuição vs. piso</h3><span class="meta">anúncios por faixa de desvio</span></div>
+        <div id="distChart"></div>
+        <div class="legend">
+          <span><span class="sw" style="background:var(--bad)"></span> abaixo do piso</span>
+          <span><span class="sw" style="background:var(--warn)"></span> no piso / margem</span>
+          <span><span class="sw" style="background:var(--accent)"></span> acima do piso</span>
+        </div>
+      </div>
+      <div class="panel crop">
+        <div class="panel-h"><h3>Violações por canal</h3><span class="meta">onde a marca está mais exposta</span></div>
+        <div id="chanChart"></div>
+      </div>
+      <div class="panel crop">
+        <div class="panel-h"><h3>Ranking de reincidência</h3><span class="meta">empresas por nº de anúncios violando</span></div>
+        <ul class="rank" id="rankList"></ul>
+      </div>
+    </div>
+    <div class="note"><b>Nota jurídica.</b> Este MVP trata monitoramento de <b>preço mínimo anunciado (piso)</b> como observabilidade — não como imposição de preço de revenda. Qualquer notificação a revendedor deve seguir política comercial unilateral e isonômica (art. 36, Lei 12.529/2011; entendimento do CADE pós-Michelin/2021).</div>
+  </section>
+
+</main>
+
+<footer class="wrap">
+  <span>SENTINELA · MVP de validação · dados sintéticos</span>
+  <span class="disclaimer">Protótipo estático para validação de conceito e identidade — RBrands. Dados sintéticos e empresas revendedoras <b>fictícias</b>; não coleta dados reais nesta versão.</span>
+</footer>
+
+<script>
+const DATA = /*__DATA__*/{};
+
+/* ---------- helpers ---------- */
+const $ = (s,r=document)=>r.querySelector(s);
+const el=(t,a={},...kids)=>{const n=document.createElement(t);for(const k in a){if(k==='class')n.className=a[k];else if(k==='html')n.innerHTML=a[k];else n.setAttribute(k,a[k]);}kids.flat().forEach(c=>n.append(c&&c.nodeType?c:document.createTextNode(c==null?'':c)));return n;};
+const brl=n=>'R$ '+Number(n).toLocaleString('pt-BR');
+const SVGNS='http://www.w3.org/2000/svg';
+const svg=(t,a={})=>{const n=document.createElementNS(SVGNS,t);for(const k in a)n.setAttribute(k,a[k]);return n;};
+function dispStatus(dev){ if(dev<0) return 'viol'; if(dev<=2) return 'alerta'; return 'conf'; }
+const STLAB={viol:'Violado',alerta:'Alerta',conf:'Conforme',info:'Nota'};
+function stChip(s){
+  const g={viol:'<path d="M12 3 21 12 12 21 3 12z"/>',
+           conf:'<path d="M12 3 21 12 12 21 3 12z"/>',
+           info:'<path d="M12 6 18 12 12 18 6 12z"/>',
+           alerta:'<path d="M12 3 21 12 12 21 3 12z"/><path d="M12 3v18"/>'}[s];
+  const fill=s==='viol'?'currentColor':'none';
+  return `<span class="st ${s}"><svg viewBox="0 0 24 24" fill="${fill}" stroke="currentColor" stroke-width="2" stroke-linejoin="round">${g}</svg>${STLAB[s]}</span>`;
+}
+
+/* ---------- theme ---------- */
+function applyTheme(t){document.documentElement.setAttribute('data-theme',t);try{localStorage.setItem('sent-theme',t)}catch(e){} $('#themeLbl').textContent = t==='dark'?'ESCURO':'CLARO'; setTimeout(drawAllCharts,30);}
+function toggleTheme(){const c=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';applyTheme(c);}
+(function(){let t='dark';try{t=localStorage.getItem('sent-theme')|| (matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');}catch(e){} applyTheme(t);})();
+const cssv=k=>getComputedStyle(document.documentElement).getPropertyValue(k).trim();
+
+/* ---------- routing ---------- */
+function go(v){
+  document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));
+  $('#v-'+v).classList.add('active');
+  document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-current', b.dataset.view===v?'page':'false'));
+  window.scrollTo({top:0,behavior:'instant' in window? 'instant':'auto'});
+  if(v==='empresas'||v==='relatorio') setTimeout(drawAllCharts,20);
+}
+
+/* ---------- overview ---------- */
+function renderOverview(){
+  const L=DATA.listings;
+  const st=s=>L.filter(x=>dispStatus(x.dev)===s).length;
+  const viol=st('viol'), alerta=st('alerta'), conf=st('conf');
+  // valor exposto = soma (piso - preço) dos violados
+  const risk=L.filter(x=>x.dev<0).reduce((a,x)=>a+(x.min-x.preco),0);
+  $('#hViol').textContent=viol;
+  $('#hTitle').textContent = viol>0 ? `${viol} ofertas rompem o piso hoje — concentradas em lanternas e mochilas` : 'Catálogo em conformidade total';
+  $('#hStand').textContent = `De ${L.length} anúncios vigiados em ${DATA.kpi.canais.join(', ')}, ${conf} seguem a política, ${alerta} estão no limite e ${viol} violam o preço mínimo.`;
+  $('#hRisk').textContent = brl(risk);
+  $('#mDate').textContent = new Date().toLocaleDateString('pt-BR',{day:'2-digit',month:'short'}).replace('.','').toUpperCase();
+  $('#mInt').textContent = DATA.kpi.intervalo+'h';
+  const odo=$('#odo'); odo.innerHTML='';
+  const pad=n=>String(n).padStart(3,'0');
+  [['n conf',conf,'conforme','conf'],['n viol',viol,'violando','viol'],['n alerta',alerta,'em alerta','alerta'],
+   ['',DATA.kpi.empresas,'empresas',''],['',DATA.kpi.contratos,'contratos',''],['',DATA.kpi.sem_estoque,'sem estoque','']]
+   .forEach(([_,v,l,c])=>{
+    odo.append(el('div',{class:'odo'},
+      el('div',{class:'n '+(c||''),}, pad(v)),
+      el('div',{class:'l'}, l)));
+  });
+  // hero sparkline (timeseries)
+  $('#heroSpark').innerHTML=''; $('#heroSpark').append(lineChart(DATA.timeseries,{w:560,h:70,mini:true}));
+  // insights
+  const box=$('#insights'); box.innerHTML='';
+  DATA.insights.forEach((it,i)=>{
+    const sev=it.sev==='bad'?'viol':it.sev==='warn'?'alerta':it.sev==='ok'?'conf':'info';
+    const card=el('div',{class:'insight', style:'break-inside:avoid; border-left-color:var(--accent)'});
+    card.append(el('div',{class:'tag'}, el('span',{class:'cat'}, it.cat), el('span',{html:stChip(sev)})));
+    const body=el('p'); body.innerHTML = (i%2===0? `<span class="drop">${it.corpo[0]}</span>`+it.corpo.slice(1): it.corpo);
+    card.append(el('h4', it.titulo), body);
+    card.append(el('div',{class:'fb'}, 'útil?',
+      el('button',{'aria-label':'útil', onclick:"this.style.color='var(--ok)';this.style.borderColor='var(--ok)'"}, upSVG()),
+      el('button',{'aria-label':'não útil', onclick:"this.style.color='var(--bad)';this.style.borderColor='var(--bad)'"}, downSVG())));
+    box.append(card);
+  });
+}
+function upSVG(){const s=svg('svg',{width:12,height:12,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':1.7});s.innerHTML='<path d="M7 11v9H3v-9zM7 11l4-8c1.5 0 2.5 1 2.5 2.5V9h5.5c1.2 0 2 1.1 1.7 2.3l-1.8 7c-.2.9-1 1.7-2 1.7H7"/>';return s;}
+function downSVG(){const s=svg('svg',{width:12,height:12,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':1.7});s.innerHTML='<path d="M17 13V4h4v9zM17 13l-4 8c-1.5 0-2.5-1-2.5-2.5V15H5c-1.2 0-2-1.1-1.7-2.3l1.8-7c.2-.9 1-1.7 2-1.7H17"/>';return s;}
+
+/* ---------- anuncios ---------- */
+let FC='Todos', FS='all';
+function fCanal(v,b){FC=v;segPress('#segCanal',b);renderAnuncios();}
+function fStat(v,b){FS=v;segPress('#segStatus',b);renderAnuncios();}
+function segPress(sel,b){document.querySelectorAll(sel+' button').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');}
+function renderAnuncios(){
+  const q=($('#qA').value||'').toLowerCase();
+  let rows=DATA.listings.filter(x=>{
+    if(FC!=='Todos'&&x.canal!==FC)return false;
+    if(FS!=='all'&&dispStatus(x.dev)!==FS)return false;
+    if(q&&!(x.titulo.toLowerCase().includes(q)||x.code.includes(q)||x.vendedor.toLowerCase().includes(q)))return false;
+    return true;
+  });
+  rows.sort((a,b)=>a.dev-b.dev);
+  const tb=$('#tbA'); tb.innerHTML='';
+  rows.slice(0,140).forEach((x,i)=>{
+    const s=dispStatus(x.dev);
+    const dcl=x.dev<0?'dn':x.dev<=2?'zero':'up';
+    const dtxt=(x.dev>0?'+':'')+x.dev+'%';
+    const tr=el('tr');
+    tr.innerHTML=`
+      <td class="idx">${String(i+1).padStart(3,'0')}</td>
+      <td><div class="ttl">${x.titulo}<span class="cap">SKU ${x.code} · <span class="pill-brand">${x.brand}</span></span></div></td>
+      <td><span class="chan">${x.canal}</span></td>
+      <td class="num">${brl(x.preco)}</td>
+      <td class="num pma-ref">${brl(x.min)}</td>
+      <td class="num"><span class="delta ${dcl}">${dtxt}</span></td>
+      <td><span class="seller"><span class="av">${x.tag}</span> ${x.vendedor}</span></td>
+      <td>${stChip(s)}</td>
+      <td class="num" style="color:var(--ink-faint)">há ${x.lida_h}h</td>`;
+    tb.append(tr);
+  });
+  $('#aCount').textContent = `exibindo ${Math.min(rows.length,140)} de ${rows.length} anúncios filtrados · ${DATA.listings.length} no total`;
+}
+
+/* ---------- contratos ---------- */
+function renderContratos(){
+  const tb=$('#tbC'); tb.innerHTML='';
+  DATA.contratos.sort((a,b)=>b.viol-a.viol).forEach((c,i)=>{
+    const tr=el('tr');
+    tr.innerHTML=`
+      <td class="idx">${String(i+1).padStart(3,'0')}</td>
+      <td><div class="ttl">${c.produto}<span class="cap">Cód. contrato ${c.code}${c.onda!=='-'?' · '+c.onda:''}</span></div></td>
+      <td class="pill-brand">${c.brand}</td>
+      <td class="num" style="color:var(--pma)">${brl(c.min)}</td>
+      <td class="num">${c.total}</td>
+      <td>${c.viol>0?`<span class="cnt-badge ok">${c.conf} ✓</span> <span class="cnt-badge bad">${c.viol} ✕</span>`:`<span class="cnt-badge ok">${c.conf} ✓</span> <span class="cnt-badge zero">0</span>`}</td>`;
+    tb.append(tr);
+  });
+}
+
+/* ---------- empresas ---------- */
+function renderEmpresas(){
+  const dos=$('#dossier'); dos.innerHTML='';
+  DATA.empresas.slice().sort((a,b)=>b.viol-a.viol).slice(0,8).forEach((e,i)=>{
+    const caseid='CASO-'+(e.uf)+'-'+String(1000+i*37%9000).padStart(4,'0');
+    const c=el('div',{class:'dcard'});
+    const ticks=Array.from({length:Math.max(6,e.viol)}).map((_,k)=>`<span class="tk ${k<e.viol?'':'o'}"></span>`).join('');
+    c.innerHTML=`
+      <span class="caseid">${caseid}</span>
+      <h4>${e.nome}</h4>
+      <div class="meta"><span>${e.tipo}</span><span>${e.uf}</span><span>${e.anuncios} anúncios</span><span>e-mail: ${e.email}</span></div>
+      <div class="tally">${ticks}<span class="lab">${e.viol} violaç${e.viol===1?'ão':'ões'} · dist. média ${e.dist>0?'+':''}${e.dist}%</span></div>`;
+    dos.append(c);
+  });
+}
+
+/* ---------- charts (SVG) ---------- */
+function lineChart(series,opt={}){
+  const w=opt.w||520,h=opt.h||220,pad=opt.mini?{l:6,r:34,t:8,b:6}:{l:34,r:14,t:12,b:22};
+  const s=svg('svg',{viewBox:`0 0 ${w} ${h}`,width:'100%',height:opt.mini?70:h,preserveAspectRatio:'none',role:'img'});
+  const mn=Math.min(...series),mx=Math.max(...series);
+  const iw=w-pad.l-pad.r, ih=h-pad.t-pad.b;
+  const X=i=>pad.l+iw*i/(series.length-1);
+  const Y=v=>pad.t+ih*(1-(v-mn)/((mx-mn)||1));
+  const acc=cssv('--accent'), grid=cssv('--hairline'), muted=cssv('--ink-muted'), bg=cssv('--bg');
+  if(!opt.mini){
+    for(let g=0;g<=3;g++){const y=pad.t+ih*g/3;s.append(svg('line',{x1:pad.l,x2:w-pad.r,y1:y,y2:y,stroke:grid,'stroke-width':1,opacity:.6}));
+      s.append(Object.assign(svg('text',{x:4,y:y+3,fill:muted,'font-size':9,'font-family':'IBM Plex Mono'}),{textContent:Math.round(mx-(mx-mn)*g/3)+'%'}));}
+  }
+  // area
+  let d='M'+X(0)+' '+Y(series[0]); series.forEach((v,i)=>d+=' L'+X(i)+' '+Y(v));
+  const area=d+` L${X(series.length-1)} ${pad.t+ih} L${X(0)} ${pad.t+ih} Z`;
+  const gid='g'+Math.floor(mn*100+mx);
+  const defs=svg('defs'); const lg=svg('linearGradient',{id:gid,x1:0,y1:0,x2:0,y2:1});
+  lg.append(svg('stop',{offset:'0%','stop-color':acc,'stop-opacity':.16}),svg('stop',{offset:'100%','stop-color':acc,'stop-opacity':0}));
+  defs.append(lg); s.append(defs);
+  s.append(svg('path',{d:area,fill:'url(#'+gid+')'}));
+  s.append(svg('path',{d,fill:'none',stroke:acc,'stroke-width':1.6,'stroke-linejoin':'round'}));
+  // endpoint
+  const ex=X(series.length-1),ey=Y(series.at(-1));
+  s.append(svg('circle',{cx:ex,cy:ey,r:4.5,fill:acc,stroke:bg,'stroke-width':1.5}));
+  const t=svg('text',{x:ex-6,y:ey-8,fill:acc,'font-size':opt.mini?11:11,'font-family':'IBM Plex Mono','text-anchor':'end','font-weight':600}); t.textContent=series.at(-1)+'%'; s.append(t);
+  return s;
+}
+function distChart(){
+  const b=DATA.buckets, keys=Object.keys(b), tot=Object.values(b).reduce((a,c)=>a+c,0);
+  const colorOf=k=>k.startsWith('<')||k.startsWith('-')?cssv('--bad'):k==='no piso'?cssv('--warn'):cssv('--accent');
+  const wrap=el('div');
+  const bar=el('div',{style:'display:flex;height:26px;border-radius:2px;overflow:hidden;border:1px solid var(--hairline)'});
+  keys.forEach(k=>{const pct=100*b[k]/tot; if(pct<=0)return; bar.append(el('div',{title:`${k}: ${b[k]}`, style:`width:${pct}%;background:${colorOf(k)};opacity:.9`}));});
+  wrap.append(bar);
+  const tbl=el('div',{style:'margin-top:14px;display:grid;gap:6px'});
+  keys.forEach(k=>{const pct=(100*b[k]/tot).toFixed(1);
+    tbl.append(el('div',{class:'leader'}, el('span',{style:`width:9px;height:9px;flex:none;border-radius:1px;background:${colorOf(k)}`}), el('span',{style:'color:var(--ink)'},k), el('span',{class:'dots'}), el('span',{style:'color:var(--ink-muted)'},b[k]+'  ·  '+pct+'%')));
+  });
+  wrap.append(tbl); return wrap;
+}
+function chanChart(){
+  const chans=DATA.kpi.canais;
+  const counts=chans.map(c=>DATA.listings.filter(x=>x.canal===c&&x.dev<0).length);
+  const mx=Math.max(...counts,1);
+  const wrap=el('div',{style:'display:grid;gap:12px;margin-top:6px'});
+  chans.forEach((c,i)=>{
+    const outlier=counts[i]===mx;
+    const row=el('div');
+    row.append(el('div',{style:'display:flex;justify-content:space-between;font-family:var(--mono);font-size:11.5px;margin-bottom:4px'},
+      el('span',{style:'color:var(--ink)'},c), el('span',{class:outlier?'':'',style:`color:${outlier?'var(--bad)':'var(--ink-muted)'}`},counts[i]+' violando')));
+    const track=el('div',{style:'height:10px;background:var(--surface3);border-radius:1px;position:relative;border:1px solid var(--hairline)'});
+    track.append(el('i',{style:`position:absolute;inset:0 auto 0 0;width:${100*counts[i]/mx}%;background:${outlier?'var(--bad)':'var(--accent)'};border-radius:1px`}));
+    row.append(track); wrap.append(row);
+  });
+  return wrap;
+}
+function sellerGraphSVG(){
+  const w=560,h=340,pad={l:44,r:20,t:16,b:34};
+  const E=DATA.empresas;
+  const s=svg('svg',{viewBox:`0 0 ${w} ${h}`,width:'100%',height:h,role:'img','aria-label':'Grafo de revendedores'});
+  const iw=w-pad.l-pad.r, ih=h-pad.t-pad.b;
+  const xs=E.map(e=>e.dist), ys=E.map(e=>e.anuncios);
+  const xmin=Math.min(...xs,-2), xmax=Math.max(...xs,4), ymax=Math.max(...ys,5);
+  const X=v=>pad.l+iw*(v-xmin)/((xmax-xmin)||1);
+  const Y=v=>pad.t+ih*(1-v/(ymax||1));
+  const grid=cssv('--hairline'),muted=cssv('--ink-muted'),pma=cssv('--pma');
+  // grid
+  for(let g=0;g<=4;g++){const y=pad.t+ih*g/4;s.append(svg('line',{x1:pad.l,x2:w-pad.r,y1:y,y2:y,stroke:grid,'stroke-width':1,opacity:.5}));}
+  // PMA floor line at x=0
+  if(xmin<0){const x0=X(0);s.append(svg('line',{x1:x0,x2:x0,y1:pad.t,y2:pad.t+ih,stroke:pma,'stroke-width':1.2,'stroke-dasharray':'4 3'}));
+    const t=svg('text',{x:x0+4,y:pad.t+ih-5,fill:pma,'font-size':9,'font-family':'IBM Plex Mono'});t.textContent='piso PMA';s.append(t);}
+  // axes labels
+  const xl=svg('text',{x:pad.l,y:h-8,fill:muted,'font-size':9,'font-family':'IBM Plex Mono'});xl.textContent='← abaixo do piso   ·   distância média (%)   ·   acima →';s.append(xl);
+  // nodes
+  E.forEach(e=>{
+    const st=e.viol>0?'viol':(e.dist<=2?'alerta':'conf');
+    const col=st==='viol'?cssv('--bad'):st==='alerta'?cssv('--warn'):cssv('--ok');
+    const cx=X(e.dist),cy=Y(e.anuncios),r=6+Math.min(e.viol*2.2,14);
+    // diamond marker
+    const dm=`M${cx} ${cy-r} L${cx+r} ${cy} L${cx} ${cy+r} L${cx-r} ${cy} Z`;
+    const p=svg('path',{d:dm,fill:st==='viol'?col:'none',stroke:col,'stroke-width':1.6,opacity:.92});
+    p.style.cursor='pointer';
+    const tip=svg('title'); tip.textContent=`${e.nome} — ${e.viol} violações · ${e.anuncios} anúncios · dist ${e.dist>0?'+':''}${e.dist}%`; p.append(tip);
+    s.append(p);
+  });
+  return s;
+}
+function renderRanking(){
+  const ul=$('#rankList'); ul.innerHTML='';
+  const top=DATA.empresas.filter(e=>e.viol>0).sort((a,b)=>b.viol-a.viol).slice(0,7);
+  const mx=Math.max(...top.map(e=>e.viol),1);
+  top.forEach((e,i)=>{
+    const li=el('li');
+    li.append(el('span',{class:'rk'},String(i+1).padStart(2,'0')));
+    const mid=el('div'); mid.append(el('div',{class:'nm',title:e.nome},e.nome)); const bar=el('div',{class:'bar'}); bar.append(el('i',{style:`width:${100*e.viol/mx}%`})); mid.append(bar); li.append(mid);
+    li.append(el('span',{class:'v'},e.viol));
+    ul.append(li);
+  });
+}
+function drawAllCharts(){
+  if($('#sellerGraph')){$('#sellerGraph').innerHTML='';$('#sellerGraph').append(sellerGraphSVG());}
+  if($('#tsChart')){$('#tsChart').innerHTML='';$('#tsChart').append(lineChart(DATA.timeseries,{w:520,h:210}));}
+  if($('#distChart')){$('#distChart').innerHTML='';$('#distChart').append(distChart());}
+  if($('#chanChart')){$('#chanChart').innerHTML='';$('#chanChart').append(chanChart());}
+  if($('#heroSpark')){$('#heroSpark').innerHTML='';$('#heroSpark').append(lineChart(DATA.timeseries,{w:560,h:70,mini:true}));}
+}
+
+/* ---------- init ---------- */
+function init(){
+  $('#cA').textContent=DATA.listings.length;
+  $('#cC').textContent=DATA.contratos.length;
+  $('#cE').textContent=DATA.empresas.length;
+  renderOverview(); renderAnuncios(); renderContratos(); renderEmpresas(); renderRanking();
+  drawAllCharts();
+  window.addEventListener('resize',()=>{clearTimeout(window._rz);window._rz=setTimeout(drawAllCharts,180)});
+}
+init();
+</script>
+</body>
+</html>
